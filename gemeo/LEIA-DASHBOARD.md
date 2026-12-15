@@ -1,0 +1,1 @@
+Aba Desempenho: API local 8080, água desde primeira amostra, tempo e estresse estimados por amostragem, eventos desde abertura do Godot. Reiniciar indicadores não altera a estufa. Saltos de relógio não contam como tempo observado. Não usar dados físicos de referência como entrada do controlador. Recalibração supervisionada Ctrl+Shift+1/2/3 após confirmar reparo.

@@ -1,0 +1,13 @@
+apiVersion: 1
+datasources:
+  - name: Irrigacao simulada
+    uid: irrigacao
+    type: mysql
+    access: proxy
+    url: mysql-db:3306
+    user: root
+    jsonData:
+      database: irrigacao
+    secureJsonData:
+      password: '123'
+    isDefault: true

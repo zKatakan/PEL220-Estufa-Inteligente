@@ -1,0 +1,14 @@
+{
+  "normal": {
+    "amostras": 3000,
+    "taxa_alerta": 0.012333333333333333
+  },
+  "pico": {
+    "amostras": 3000,
+    "taxa_alerta": 1.0
+  },
+  "deriva": {
+    "amostras": 3000,
+    "taxa_alerta": 0.997
+  }
+}

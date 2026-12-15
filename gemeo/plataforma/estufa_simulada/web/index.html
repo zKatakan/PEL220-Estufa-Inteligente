@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estufa simulada · PEL 220</title>
+<link rel="stylesheet" href="estilo.css?v=2">
+</head>
+<body>
+
+<header class="topo">
+  <div class="marca"><strong>Estufa simulada</strong><span>PEL 220 · plataforma FIWARE</span></div>
+  <div class="relogio" id="relogio" title="Relógio da estufa simulada">Dia 0 · --:--</div>
+  <div class="grupo" role="group" aria-label="Velocidade do relógio">
+    <span>Velocidade</span>
+    <button data-acao="velocidade" data-valor="1">1×</button>
+    <button data-acao="velocidade" data-valor="10">10×</button>
+    <button data-acao="velocidade" data-valor="60">60×</button>
+    <button data-acao="velocidade" data-valor="300">300×</button>
+  </div>
+  <div class="grupo" role="group" aria-label="Clima">
+    <span>Céu</span>
+    <button data-acao="clima" data-valor="auto">variável</button>
+    <button data-acao="clima" data-valor="sol">sol</button>
+    <button data-acao="clima" data-valor="nublado">nublado</button>
+  </div>
+  <div class="grupo" role="group" aria-label="Ir para a hora">
+    <span>Ir para</span>
+    <!-- as horas que ATIVIDADES.md pede: 9 h (Atividade 2), 11 h (5 e 6) e 22 h (madrugada, Atividade 5) -->
+    <button data-acao="hora" data-valor="6">6 h</button>
+    <button data-acao="hora" data-valor="9">9 h</button>
+    <button data-acao="hora" data-valor="11">11 h</button>
+    <button data-acao="hora" data-valor="15">15 h</button>
+    <button data-acao="hora" data-valor="22">22 h</button>
+  </div>
+  <div class="conexoes">
+    <span class="sinal" id="st-pagina">Simulador</span>
+    <span class="sinal" id="st-mqtt">MQTT</span>
+    <span class="sinal" id="st-iota">IoT Agent</span>
+    <span class="sinal" id="st-orion">Orion</span>
+  </div>
+</header>
+
+<div class="aviso" id="aviso" hidden>
+  <p id="aviso-texto">Nenhum dispositivo provisionado: a estufa está muda. Provisione pelo Postman
+    (coleção da estufa) ou aqui mesmo.</p>
+  <button class="botao" id="btn-provisionar">Provisionar os 12 dispositivos</button>
+  <button class="botao secundario" data-abrir="requisicoes">Ver as requisições</button>
+</div>
+
+<main class="grade">
+  <section class="cena" aria-label="A estufa">
+    <svg id="cena" viewBox="0 0 1100 640" role="img" aria-label="Desenho da estufa com sensores e atuadores">
+      <defs>
+        <linearGradient id="g-ceu" x1="0" y1="0" x2="0" y2="1">
+          <stop id="ceu-a" offset="0" stop-color="#7ec8f0"/>
+          <stop id="ceu-b" offset="1" stop-color="#d9f0fb"/>
+        </linearGradient>
+        <pattern id="trama" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="8" height="8" fill="#5f6b52"/>
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#8d9a7c" stroke-width="3"/>
+        </pattern>
+        <path id="forma-estufa" d="M220 540 L220 320 C240 220 430 180 550 170 C670 180 860 220 880 320 L880 540 Z"/>
+      </defs>
+
+      <!-- céu, sol, lua e nuvens -->
+      <rect x="0" y="0" width="1100" height="540" fill="url(#g-ceu)"/>
+      <g id="lua"><circle r="16" fill="#eef0f4"/><circle cx="6" cy="-4" r="13" fill="#000" opacity=".12"/></g>
+      <g id="sol"><circle r="42" fill="#ffd54f" opacity=".25"/><circle r="26" fill="#ffca28"/></g>
+      <g id="nuvens" fill="#ffffff">
+        <g transform="translate(150 95)"><ellipse rx="48" ry="18"/><ellipse cx="-22" cy="-12" rx="26" ry="18"/><ellipse cx="18" cy="-16" rx="30" ry="22"/></g>
+        <g transform="translate(420 70)"><ellipse rx="60" ry="20"/><ellipse cx="-26" cy="-14" rx="30" ry="20"/><ellipse cx="22" cy="-18" rx="34" ry="24"/></g>
+        <g transform="translate(720 105)"><ellipse rx="52" ry="18"/><ellipse cx="-20" cy="-12" rx="28" ry="18"/><ellipse cx="20" cy="-15" rx="30" ry="21"/></g>
+        <g transform="translate(980 80)"><ellipse rx="46" ry="16"/><ellipse cx="-18" cy="-11" rx="24" ry="16"/><ellipse cx="16" cy="-14" rx="28" ry="20"/></g>
+      </g>
+      <text id="txt-clima" x="20" y="30" font-size="15" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width="3"
+            paint-order="stroke" font-family="system-ui, sans-serif">Externo</text>
+
+      <!-- chão -->
+      <rect x="0" y="540" width="1100" height="100" fill="#7a5a3f"/>
+      <rect x="0" y="536" width="1100" height="8" fill="#6aa84f"/>
+
+      <!-- a estufa: o ar (cor = temperatura verdadeira) e o vidro -->
+      <use href="#forma-estufa" id="ar" fill="#ffffff" opacity=".22"/>
+      <use href="#forma-estufa" fill="rgba(225,242,255,.25)" stroke="#6f8a9c" stroke-width="3"/>
+      <line x1="220" y1="320" x2="880" y2="320" stroke="#9fb3c2" stroke-width="2"/>
+      <line x1="385" y1="320" x2="385" y2="540" stroke="#9fb3c2" stroke-width="1.5"/>
+      <line x1="715" y1="320" x2="715" y2="540" stroke="#9fb3c2" stroke-width="1.5"/>
+      <line x1="550" y1="170" x2="550" y2="320" stroke="#9fb3c2" stroke-width="1.5"/>
+
+      <!-- tela de sombreamento -->
+      <rect x="232" y="292" width="10" height="16" rx="3" fill="#4e5744"/>
+      <rect id="tela-pano" x="238" y="296" width="624" height="9" fill="url(#trama)"/>
+
+      <!-- sensores pendurados: DHT22 e LDR -->
+      <line x1="330" y1="221" x2="330" y2="244" stroke="#455a64" stroke-width="1.5"/>
+      <g transform="translate(318 244)">
+        <rect width="24" height="30" rx="3" fill="#f5f5f5" stroke="#455a64" stroke-width="1.5"/>
+        <path d="M5 7h14M5 12h14M5 17h14M5 22h14" stroke="#90a4ae" stroke-width="1.5"/>
+      </g>
+      <line x1="770" y1="221" x2="770" y2="241" stroke="#455a64" stroke-width="1.5"/>
+      <circle cx="770" cy="250" r="9" fill="#ffca28" stroke="#6d4c41" stroke-width="1.5"/>
+      <path d="M765 250q2.5-4 5 0t5 0" fill="none" stroke="#6d4c41" stroke-width="1.5"/>
+
+      <!-- irrigação: cano, válvulas e gotejadores -->
+      <line x1="228" y1="384" x2="872" y2="384" stroke="#78909c" stroke-width="6" stroke-linecap="round"/>
+      <g id="irrigacao"></g>
+
+      <!-- canteiros e plantas (desenhados pelo app.js) -->
+      <g id="canteiros"></g>
+
+      <!-- ventilador (exaustor) na parede direita -->
+      <g transform="translate(880 432)">
+        <g id="fluxo" opacity="0" stroke="#64b5f6" stroke-width="3" fill="none" stroke-linecap="round">
+          <path d="M44 -18h34m-8 -6l8 6l-8 6"/><path d="M44 0h44m-8 -6l8 6l-8 6"/><path d="M44 18h34m-8 -6l8 6l-8 6"/>
+        </g>
+        <circle r="36" fill="#eceff1" stroke="#455a64" stroke-width="3"/>
+        <g id="pas" fill="#78909c">
+          <ellipse cy="-15" rx="6" ry="14"/><ellipse cy="15" rx="6" ry="14"/>
+          <ellipse cx="-15" rx="14" ry="6"/><ellipse cx="15" rx="14" ry="6"/>
+        </g>
+        <circle r="6" fill="#455a64"/>
+      </g>
+
+      <!-- estação meteorológica externa (met001) e gateway com relógio (gw001) -->
+      <g transform="translate(120 400)">
+        <line x1="0" y1="0" x2="0" y2="140" stroke="#546e7a" stroke-width="4"/>
+        <line x1="-22" y1="8" x2="22" y2="8" stroke="#546e7a" stroke-width="2"/>
+        <circle cx="-22" cy="8" r="4" fill="#90a4ae"/><circle cx="22" cy="8" r="4" fill="#90a4ae"/>
+        <rect x="-11" y="16" width="22" height="16" rx="2" fill="#f5f5f5" stroke="#455a64" stroke-width="1.5"/>
+      </g>
+      <g transform="translate(226 494)">
+        <rect width="24" height="22" rx="3" fill="#263238" stroke="#90a4ae" stroke-width="1.5"/>
+        <circle cx="12" cy="11" r="6" fill="none" stroke="#80cbc4" stroke-width="1.5"/>
+        <path d="M12 7v4l3 2" stroke="#80cbc4" stroke-width="1.5" fill="none"/>
+      </g>
+
+      <g id="guias"></g>
+      <g id="chips"></g>
+    </svg>
+    <div class="legenda">
+      <span><i style="background:var(--ok)"></i>provisionado e publicando</span>
+      <span><i style="background:var(--cinza)"></i>não provisionado (não publica)</span>
+      <span><i style="background:var(--alerta)"></i>com falha</span>
+      <span><i style="background:#37474f"></i>sem energia</span>
+      <span><i style="background:var(--thing)"></i>virou Thing (auto-provisionado)</span>
+      <span>A cor do ar é a temperatura <b>verdadeira</b>; a planta amarela quando falta água.</span>
+    </div>
+  </section>
+
+  <aside class="painel" id="painel" aria-live="polite"></aside>
+</main>
+
+<section class="inferior">
+  <div class="caixa">
+    <h2>Mensagens MQTT <small>↑ o dispositivo publica · ↓ o dispositivo recebe</small></h2>
+    <ol id="log"></ol>
+  </div>
+  <div class="caixa">
+    <h2>O que o Orion sabe <small id="orion-sub"></small></h2>
+    <div class="rolagem">
+      <table id="orion">
+        <thead><tr><th>Entidade</th><th>Valores (keyValues)</th><th>Comandos</th><th>Atualizada há</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0; display:flex; gap:8px; flex-wrap:wrap">
+      <button class="botao secundario" data-abrir="requisicoes">Requisições de provisionamento</button>
+      <button class="botao secundario" id="btn-provisionar-2">Provisionar</button>
+      <button class="botao perigo" id="btn-remover">Remover da plataforma</button>
+    </p>
+  </div>
+</section>
+
+<dialog id="dialogo">
+  <header><h2 id="dlg-titulo"></h2><button class="botao secundario" id="dlg-fechar">Fechar</button></header>
+  <div class="corpo" id="dlg-corpo"></div>
+</dialog>
+
+<script src="app.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+# WARNING: Não faça deploy deste arquivo em produção; ele é apenas um exemplo para fins de aprendizado.
+# PEL 220 - Internet das Coisas e Gêmeos Digitais | Plataforma do GÊMEO DIGITAL da estufa
+#
+# A plataforma da Aula 8 sem o Grafana: quem mostra a estufa agora é o gêmeo digital, um programa
+# Godot (pasta ../gemeo_godot) que conversa com o Orion nos dois sentidos.
+#
+#   docker compose up -d --build          sobe tudo; o preparador provisiona e termina sozinho
+#   docker logs preparador                o que ele fez
+#   http://localhost:8080                 a estufa simulada: o "mundo físico" (falhas, céu, velocidade)
+#   http://localhost:8090/v1/series       o histórico em JSON (o que o Grafana lia por SQL)
+#
+#   o gêmeo (Godot)  ──GET contexto / PATCH comandos / regras──►  Orion :1026
+#                    ◄──────────── séries do passado ───────────  historico :8090 ◄── MySQL ◄── Cygnus
+#
+# Aqui o "docker compose up -d" sem nomes é seguro: a estufa só publica o que estiver provisionado
+# (EXIGIR_PROVISIONAMENTO), e o preparador provisiona depois que o IoT Agent responde.
+#
+# Tenant da disciplina: fiware-service fei, fiware-servicepath /pel220 (chave do IoT Agent: pel220).
+# Uma plataforma por vez: os contêineres têm os mesmos nomes e as mesmas portas da Aula 8.
+# Antes de subir esta, pare a da Aula 8 (docker compose down na pasta dela).
+
+name: pel220-gemeo   # volumes pel220-gemeo_*: não mistura com os da pasta fiware das Aulas 7 e 8
+
+services:
+
+  # --- Gestão de contexto -------------------------------------------------------------
+  orion:
+    image: quay.io/fiware/orion:4.1.0
+    hostname: orion
+    container_name: fiware-orion
+    depends_on:
+      mongo-db:
+        condition: service_healthy
+    ports:
+      - "1026:1026" # API NGSI v2: o gêmeo lê e comanda por aqui
+    command: -dbURI mongodb://mongo-db -logLevel WARN
+    tmpfs: /tmp # se o Orion cair, o PID que ele deixa em /tmp não o impede de subir de novo
+    healthcheck:
+      test: curl --fail -s http://orion:1026/version || exit 1
+      interval: 5s
+      timeout: 5s
+      retries: 3
+
+  mongo-db:
+    image: mongo:6.0
+    hostname: mongo-db
+    container_name: db-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-db:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  # --- Comunicação com os dispositivos ---------------------------------------------------
+  iot-agent:
+    image: quay.io/fiware/iotagent-json:3.7.0-distroless
+    hostname: iot-agent-json
+    container_name: fiware-iot-agent
+    depends_on:
+      orion:
+        condition: service_healthy
+      mongo-db:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    ports:
+      - "4041:4041" # API de provisionamento
+    environment:
+      - IOTA_CB_HOST=orion
+      - IOTA_CB_PORT=1026
+      - IOTA_NORTH_PORT=4041
+      - IOTA_REGISTRY_TYPE=mongodb
+      - IOTA_LOG_LEVEL=WARN
+      - IOTA_MONGO_HOST=mongo-db
+      - IOTA_MONGO_PORT=27017
+      - IOTA_MONGO_DB=iotagentjson
+      - IOTA_MQTT_HOST=mosquitto
+      - IOTA_MQTT_PORT=1883
+      - IOTA_DEFAULT_TRANSPORT=MQTT
+      - IOTA_PROVIDER_URL=http://iot-agent-json:4041
+      - IOTA_DEFAULT_RESOURCE=/iot/json
+      - IOTA_TIMESTAMP=true
+      - IOTA_CB_NGSI_VERSION=v2
+      - IOTA_AUTOCAST=true
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0.18
+    hostname: mosquitto
+    container_name: mosquitto
+    ports:
+      - "1883:1883" # MQTT: IoT Agent, estufa e MQTTX
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - mosquitto-data:/mosquitto/data
+
+  # --- O mundo físico, em software -------------------------------------------------------
+  estufa-simulada:
+    # Doze dispositivos (os dez da Aula 8, a estação externa met001 e o gateway gw001 com o relógio da
+    # estufa), cada um um dispositivo do IoT Agent. Publicam medidas e executam comandos por MQTT.
+    # A página http://localhost:8080 mostra a VERDADE física e permite provocar o gêmeo (falhas, céu).
+    #   docker logs -f estufa-simulada
+    build: ./estufa_simulada
+    image: pel220/estufa-simulada-gemeo
+    hostname: estufa-simulada
+    container_name: estufa-simulada
+    depends_on:
+      - mosquitto
+    ports:
+      - "8080:8080"
+    environment:
+      - MQTT_HOST=mosquitto
+      - APIKEY=pel220
+      - ORION=http://orion:1026
+      - IOTA=http://iot-agent-json:4041
+      - SERVICE=fei
+      - SERVICEPATH=/pel220
+      - INTERVALO=5
+      - ACELERACAO=60 # 1 minuto da estufa por segundo real: um dia em 24 min
+      - HORA_INICIAL=9
+      - SEMENTE=42
+      - PORTA=8080
+
+  # --- Histórico -------------------------------------------------------------------------
+  cygnus:
+    # O Orion notifica http://cygnus:5050/notify e o Cygnus grava no MySQL (banco fei, uma tabela por entidade).
+    image: quay.io/fiware/cygnus-ngsi:3.11.0
+    hostname: cygnus
+    container_name: fiware-cygnus
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+    ports:
+      - "5050:5050" # notificações do Orion
+      - "5080:5080" # API de gerenciamento
+    environment:
+      - CYGNUS_MYSQL_SERVICE_PORT=5050
+      - CYGNUS_MYSQL_HOST=mysql-db
+      - CYGNUS_MYSQL_PORT=3306
+      - CYGNUS_MYSQL_USER=root
+      - CYGNUS_MYSQL_PASS=123
+      - CYGNUS_SERVICE_PORT=5050
+      - CYGNUS_API_PORT=5080
+      - CYGNUS_LOG_LEVEL=WARN
+    healthcheck:
+      test: curl --fail -s http://localhost:5080/v1/version || exit 1
+      interval: 10s
+
+  mysql-db:
+    image: mysql:8.0
+    hostname: mysql-db
+    container_name: db-mysql
+    ports:
+      - "3306:3306" # docker exec -it db-mysql mysql -uroot -p123
+    environment:
+      - MYSQL_ROOT_PASSWORD=123
+      - MYSQL_ROOT_HOST=%
+    volumes:
+      - mysql-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p123"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  historico:
+    # O passado em JSON para o gêmeo: as mesmas consultas que o painel do Grafana fazia, numa API.
+    #   http://localhost:8090/v1/saude  ·  http://localhost:8090/v1/series?minutos=15
+    build: ./historico
+    image: pel220/historico
+    hostname: historico
+    container_name: historico
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+    ports:
+      - "8090:8090"
+    environment:
+      - MYSQL_HOST=mysql-db
+      - MYSQL_PORT=3306
+      - MYSQL_USER=root
+      - MYSQL_PASS=123
+      - BANCO=fei
+      - CAMINHO=/pel220
+      - PORTA=8090
+
+  # --- Preparação (roda uma vez e termina) -------------------------------------------------
+  preparador:
+    # Provisiona a estufa e os doze dispositivos, cria a subscrição do Cygnus e grava as regras de
+    # exemplo (desligadas). Rodar de novo: docker compose run --rm preparador
+    build: ./preparador
+    image: pel220/preparador
+    container_name: preparador
+    restart: "no"
+    depends_on:
+      iot-agent:
+        condition: service_started
+      estufa-simulada:
+        condition: service_started
+      cygnus:
+        condition: service_healthy
+    environment:
+      - ORION=http://orion:1026
+      - IOTA=http://iot-agent-json:4041
+      - ESTUFA=http://estufa-simulada:8080
+      - CYGNUS=http://cygnus:5050/notify
+      - SERVICE=fei
+      - SERVICEPATH=/pel220
+      - EXEMPLOS=sim # "nao": sem regras de exemplo
+
+volumes:
+  mongo-db:
+  mosquitto-data:
+  mysql-db:

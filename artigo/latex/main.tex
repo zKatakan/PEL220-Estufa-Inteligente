@@ -1,0 +1,217 @@
+\documentclass[a4paper,10pt, twocolumn]{article}
+\usepackage[a4paper,top=2.5cm,bottom=3cm,left=2cm,right=2cm,footskip=0.8cm]{geometry}
+\usepackage{lipsum}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}    % Para personalizar legendas, opcional
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{helvet}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{mathptmx,booktabs,amsmath}
+\usepackage{microtype,csquotes}
+\usepackage{titlesec}     % Para personalizar \section
+\usepackage[style=ieee, sorting=none, language=portuguese]{biblatex}
+\definecolor{grayFEI}{HTML}{7F7F7F}
+\usepackage{paracol} % no preâmbulo
+\usepackage{indentfirst}  % Indenta o primeiro parágrafo
+\setlength{\parindent}{2em}  % Aumenta a indentação para 2em (pode ser ajustado
+\titlespacing*{\section}{0pt}{*0}{0pt}
+\usepackage{ragged2e}
+
+
+%-------------------------- ESTILOS NÃO ALTERAR ------------------------------------------------%
+% Estilo para legendas de figura e tabela
+\captionsetup[figure]{
+  labelfont={color=azulFEI, bf, small, sf}, % "Figura" azul, negrito, Arial-like
+  textfont={small, sf},                    % Texto da legenda em Arial-like
+  font=footnotesize,                       % Tamanho aproximado de 9pt
+  labelsep=period,                         % "Figura 1." e não "Figura 1:"
+  name=Figura,                             % Tradução para "Figura"
+  justification=raggedright,              % Alinhado à esquerda
+  singlelinecheck=false                   % Garante alinhamento mesmo em uma linha
+}
+
+\captionsetup[table]{
+  labelfont={color=azulFEI, bf, small, sf},
+  textfont={small, sf},
+  font=footnotesize,
+  labelsep=period,
+  name=Tabela,
+  justification=raggedright,
+  singlelinecheck=false
+}
+
+% Formatação section e subsection
+\titleformat{\subsection}
+  {\color{grayFEI}\normalfont\fontfamily{phv}\selectfont\itshape\fontsize{10}{12}\selectfont}
+  {\thesubsection.}{0.2em}{}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+
+\titleformat{\section}
+  {\color{azulFEI}\normalfont\fontfamily{phv}\selectfont\bfseries\fontsize{11}{13}\selectfont} % Fonte Helvetica, tamanho 11pt, negrito
+  {\thesection.}{0.2em}{}
+\renewcommand{\thesection}{\Roman{section}} 
+\titlespacing*{\section}
+{0pt}{10pt}{0pt}
+
+%Formatação Título
+\newcommand{\inovatitle}[1]{%
+  \noindent{\fontsize{18}{20}{\helvet{\textbf{\textcolor{azulFEI}{#1}}}}}\vspace{25pt}
+}
+
+%Formatação Autores
+\newcommand{\autores}[1]{
+  \helvet{\fontsize{11}{20}\selectfont\textbf{\textit{#1}}}
+}
+\newcommand{\orientador}[1]{
+  \helvet{\fontsize{11}{20}\selectfont\textbf{\textit{#1}}}
+}
+\newcommand{\filiacao}[1]{
+  \helvet{\fontsize{10}{20}\selectfont{\textit{#1}}}
+}
+\newcommand{\email}[1]{
+  \helvet{\fontsize{10}{20}\selectfont{\textit{#1}}\newline}
+}
+\newcommand{\resumo}[1]{%
+\vspace{15pt}
+  \noindent
+  {\helvet{\fontsize{12}{20}\selectfont\textbf{\textcolor{azulFEI}{Resumo:}}}} %
+  \justifying #1 %
+  \newline
+}
+
+\newcommand{\keyword}[1]{
+  \noindent\helvet{\fontsize{12}{20}\selectfont\textbf{\textcolor{azulFEI}{Palavras-chaves:}}} #1  \vspace{25pt}
+}
+
+\renewcommand{\thetable}{\Roman{table}}
+
+
+% Define a cor azul específica (exemplo: azul FEI)
+\definecolor{azulFEI}{HTML}{0070C0} % substitua pelo código que quiser
+
+%Formatação Cabeçalho e rodapé
+\setlength{\headsep}{0.35cm}
+\newcommand{\helvet}[1]{{\fontfamily{phv}\selectfont #1}}
+\pagestyle{fancy}
+\fancyhead{} % limpa cabeçalho
+\renewcommand{\headrulewidth}{0.3pt} % ← ATIVA a linha (espessura ajustável)
+\setlength\headheight{1.2cm}
+\lhead{}
+% Obtém mês e ano atuais
+\newcommand{\semester}{
+    \ifnum\month<7
+        1º semestre/\the\year
+    \else
+        2º semestre/\the\year
+    \fi
+}
+
+\rhead{\helvet{\semester}}
+
+\fancyfoot{} % limpa rodapé
+\lfoot{
+  \fontfamily{phv}\fontsize{8}{10}\selectfont
+  PEL 220 – Internet das Coisas e Gêmeos Digitais · Centro Universitário FEI\\
+  \vspace{-4pt}\rule{\textwidth}{1pt} % ← linha abaixo do texto do rodapé
+}
+\rfoot{\fontfamily{phv}\fontsize{8}{10}\selectfont \thepage}
+
+%-------------------------------- FIM ESTILOS ---------------------------------------------------%
+
+
+
+%Adicionar a bibliografia
+\addbibresource{referencias.bib}
+
+
+\begin{document}
+\setlength{\columnsep}{20pt}
+\twocolumn[\begin{@twocolumnfalse}\raggedright
+\inovatitle{Gêmeo Digital de Estufa Inteligente com Controle Preditivo de Irrigação e Detecção de Anomalias}\par\vspace{8pt}
+\autores{Lucas Antunes Sampaio}\par
+\filiacao{Centro Universitário FEI — PEL 220}\par
+\orientador{Professor: Rafael Gomes Alves}\par
+\resumo{Este trabalho investiga a integração de controle preditivo de irrigação e detecção de anomalias a uma estufa simulada sobre FIWARE. A extensão utiliza o modelo físico fornecido na disciplina para selecionar pulsos de irrigação individuais e incorpora proteção por resíduos e Isolation Forest observacional. Em duas execuções de 24 horas simuladas, com semente 42 e condições iniciais próximas, o consumo passou de 58,33 para 29,33 L (redução de 49,71\%), enquanto o tempo estimado de estresse hídrico no canteiro B passou de 910,2 para zero minutos. Em uma sessão de validação do modelo, 89 previsões de temperatura apresentaram erro médio de 0,39 °C, contra 1,20 °C por persistência. Os resultados são exploratórios e restritos à simulação.}
+\keyword{Gêmeo digital, FIWARE, MPC, irrigação, Isolation Forest.}
+\end{@twocolumnfalse}]
+\section{Introdução}
+O manejo da água em estufas requer conciliar disponibilidade hídrica e consumo. A evapotranspiração e a drenagem alteram a umidade do solo, enquanto radiação e sombreamento influenciam a demanda \cite{allen}. Um controle reativo pode aguardar a ultrapassagem de um limiar antes de atuar. Leituras incorretas também podem provocar decisões inadequadas.
+
+A pergunta investigada é: em uma estufa simulada, a integração de previsão de umidade, seleção de pulsos de irrigação e proteção contra anomalias reduz o consumo e o estresse hídrico em relação ao controle original? A hipótese é que antecipar a necessidade hídrica permite distribuir a irrigação em pulsos menores.
+
+A infraestrutura didática de Alves \cite{alves} já inclui simulador, FIWARE, visualização tridimensional, regras e modelo físico. As contribuições deste trabalho são: seleção preditiva de pulsos para três canteiros; proteção individual e recuperação automática de sensores; monitoramento por Isolation Forest; e avaliação quantitativa com coleta independente dos estados físicos simulados.
+\section{Fundamentação e trabalhos relacionados}
+Kritzinger et al. \cite{kritz} distinguem modelo, sombra e gêmeo digital pelo fluxo de dados. Tao et al. \cite{tao} relacionam gêmeos digitais a sistemas ciberfísicos. O laço bidirecional é central neste trabalho, e não apenas a visualização 3D. A arquitetura IoT separa aquisição, comunicação e aplicações \cite{iso}. A comunicação MQTT segue o padrão OASIS \cite{mqtt}. O balanço hídrico de Allen et al. fundamenta a interpretação agronômica, embora o simulador não implemente integralmente FAO-56.
+
+O controle preditivo baseado em modelo (MPC) avalia ações futuras mediante um modelo e uma função objetivo \cite{mayne}. A implementação utiliza um conjunto discreto de pulsos, em vez de um otimizador contínuo. Isolation Forest isola observações por partições aleatórias e atribui escores de anomalia \cite{liu}. Sua função aqui é observacional; o bloqueio é decidido por critérios convencionais de qualidade.
+\begin{table}[H]\centering\small\begin{tabular}{p{2.4cm}p{4.9cm}}\toprule Referência & Escopo \\ \midrule Allen et al. & Balanço hídrico e evapotranspiração \\ Kritzinger et al.; Tao et al. & Integração de dados e sistemas ciberfísicos \\ Mayne et al. & Controle preditivo com restrições \\ Liu et al. & Detecção de anomalias por isolamento \\ Alves & Estufa didática e controle reativo \\ Este trabalho & MPC discreto, proteção individual e avaliação simulada \\ \bottomrule\end{tabular}\caption{Comparação da literatura e deste trabalho.}\end{table}
+
+\section{Arquitetura}
+A arquitetura preserva os componentes do ambiente didático. O simulador Python representa a planta e os dispositivos virtuais; o Mosquitto transporta mensagens MQTT; o IoT Agent traduz mensagens para o contexto NGSI; o Orion mantém entidades e atributos; o MongoDB persiste o contexto. O Cygnus encaminha dados ao MySQL e a API de histórico disponibiliza séries. O Godot consulta o Orion e envia comandos pelo fluxo inverso. A API do simulador fornece valores físicos de referência para avaliação.
+\begin{figure}[H]\centering\fbox{\parbox{.9\linewidth}{\centering Simulador Python $\leftrightarrow$ Mosquitto $\leftrightarrow$ IoT Agent $\leftrightarrow$ Orion $\leftrightarrow$ Godot\\[5pt] Orion $\rightarrow$ Cygnus $\rightarrow$ MySQL $\rightarrow$ API histórico\\[5pt] Simulador $\rightarrow$ API de estado $\rightarrow$ coleta e painel de desempenho}}\caption{Fluxos lógicos de medidas, comandos e avaliação.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{original.png}\caption{Interface original do gêmeo digital e regras reativas.}\end{figure} A Figura 2 apresenta a interface de referência. A escolha de preservar FIWARE reduz retrabalho e mantém a interoperabilidade do contexto. Uma alternativa seria comunicar diretamente o controlador ao simulador, reduzindo componentes, mas eliminando a integração IoT estudada. A decisão de manter o controlador em Godot permite reutilizar o modelo e a interface; em campo, a proteção crítica deveria residir também no dispositivo local, independente da interface.
+\section{Implementação e dados}
+O ambiente possui 12 dispositivos virtuais, incluindo sensores de ar, solo e luminosidade, estação externa, relógio e atuadores. O controle original contém quatro regras: ventilação acima de 30 $^\circ$C com liberação a 27 $^\circ$C; sombreamento entre 11 e 15 h; irrigação B abaixo de 0,220 m$^3$/m$^3$ durante 10 min, com liberação a 0,300 ou limite de 60 min; e bloqueio noturno de B entre 20 e 5 h. A extensão preserva ventilação e sombreamento, substituindo a decisão automática das válvulas por controle individual.
+
+O painel apresenta medidas, histórico, estado dos atuadores, regras, eventos, previsão e indicadores de desempenho. A API de estado retorna tempo simulado, temperatura, umidade, radiação, umidade de cada canteiro, volume acumulado, coeficiente de estresse e estados dos atuadores. A coleta em PowerShell registra esses valores em CSV a cada segundo real, aproximadamente um minuto simulado a 60x. O volume é calculado pela diferença entre o acumulador corrente e o inicial. Assim, a avaliação não depende exclusivamente da leitura potencialmente adulterada do sensor.
+
+\begin{figure}[H]\centering\includegraphics[width=.94\linewidth]{desempenho.png}\caption{Indicadores acumulados na sessão V2.2, distinta da janela comparativa.}\end{figure} A Figura 3 documenta os indicadores da sessão. A sessão do painel é independente da janela de coleta: a captura posterior registra 1833,8 minutos simulados, 38,33 L, seis aberturas observadas, seis planos MPC e zero minutos de estresse amostrado. Esses valores não são somados aos experimentos de 24 horas.
+
+\section{Gêmeo digital e inteligência artificial}
+O modelo físico fornecido mantém estados de temperatura, vapor e umidade dos três solos. A integração numérica e a correção pelas medidas sincronizam a representação. O modelo permite prever condições futuras sob cenários de atuação. A troca automática de medidas e comandos caracteriza um gêmeo digital do processo simulado; não existe uma estufa física conectada.
+\subsection{Controle preditivo}
+A função \texttt{plano\_mpc} avalia pulsos de 0, 5, 10, 15, 20, 25 e 30 minutos, limitados pelo horário permitido. A previsão de solo usa horizonte de 60 minutos, 12 passos de cinco minutos, com integração escalar de Euler em subpassos de 20 segundos. O estado inicial é o menor entre a leitura e a estimativa do modelo. A função de custo implementada é
+\[\begin{aligned}J(p)&=\frac{80p}{60}+\sum_{k=1}^{12}\big[\\ &500000(0{,}240-\theta_k)_+^2\\ &+50000(\theta_k-0{,}300)_+^2\big].\end{aligned}\]
+onde $p$ é o pulso em minutos, $\theta_k$ é a umidade prevista e $(z)_+=\max(0,z)$. O termo de volume utiliza vazão nominal de 80 L/h. As penalidades favorecem a manutenção da umidade na faixa desejada; não constituem garantia matemática de satisfação de restrições. Seleciona-se o pulso de menor custo. O controle impede irrigação noturna e encerra pulsos conforme o tempo planejado e as proteções. O método é uma aproximação discreta de MPC, não uma otimização global de todas as válvulas.
+\subsection{Proteção e detecção de anomalias}
+A extensão utiliza verificações de validade, repetição, picos e deriva. Uma leitura suspeita pode bloquear a irrigação do canteiro correspondente. Na V2.2, a recuperação automática de deriva exige seis novas leituras consecutivas dentro de 0,015 m$^3$/m$^3$ da referência hídrica independente, sensor válido e válvula desligada. A recalibração supervisionada permanece disponível. A referência pode também estar incorreta; portanto, o mecanismo não garante recuperação em todos os casos.
+
+O Isolation Forest foi treinado com dados sintéticos e exportado para execução em Godot. A V2.2 acrescenta filtragem de magnitude para reduzir alertas de resíduos pequenos. O algoritmo registra eventos, mas não comanda diretamente válvulas. A separação permite avaliar a IA sem atribuir a ela os efeitos do MPC ou dos bloqueios convencionais.
+\begin{table}[H]\centering\small\begin{tabular}{@{}p{3.5cm}rr@{}}\toprule Métrica offline & V2.1 & V2.2\\\midrule Precisão &73,57\%&76,39\%\\Revocação&93,06\%&92,53\%\\F1&82,17\%&83,69\%\\Taxa de falsos positivos&4,63\%&3,96\%\\\bottomrule\end{tabular}\caption{Avaliação sintética por amostra (15.300 amostras por versão).}\end{table}
+A V2.2 detectou 60 de 60 episódios sintéticos de pico e 60 de 60 de deriva, com alerta em dois de 60 episódios normais, contra seis na V2.1. Esses resultados não são taxas de acerto em campo nem avaliação ponta a ponta.
+
+\section{Avaliação experimental}
+\subsection{Protocolo}
+Foram selecionadas duas execuções finais de aproximadamente 24 horas simuladas, com semente 42, velocidade 60x, clima automático, sem falhas induzidas e sem intervenções manuais. O simulador foi reiniciado antes de cada execução e apenas um controlador permaneceu ativo. As coletas iniciaram às 09h17 e 09h12, respectivamente; a diferença decorre da inicialização manual. A umidade inicial B foi 0,2486 e 0,2490 m$^3$/m$^3$. Os valores iniciais A foram 0,2888 e 0,2892; C, 0,3190 e 0,3193. Não se trata de condições rigorosamente idênticas.
+
+\subsection{Indicadores e interpretação}
+O volume acumulado é uma variável de saída do simulador, em litros. Para cada canteiro $i$, a diferença $V_i(t)-V_i(t_0)$ representa a água aplicada durante a janela de observação. A soma dos três volumes permite comparar o consumo do sistema completo. A redução relativa utiliza a versão original como denominador. A umidade volumétrica representa a razão entre volume de água e volume de solo; portanto, não deve ser confundida com a umidade relativa do ar.
+
+O coeficiente de estresse adotado pelo simulador é limitado ao intervalo de zero a um. Para umidade $\theta$, a expressão utilizada é
+\[K_s=\min(1,\max(0,(\theta-0{,}10)/0{,}125)).\]
+Assim, o limiar físico de ausência de estresse é 0,225. O limiar reativo de 0,220 é inferior a esse valor, o que permite que o estresse se manifeste antes da atuação. O limiar de penalização preditiva de 0,240 introduz uma margem em relação ao início do estresse. Essa diferença de política é parte da intervenção avaliada, não uma variável isolada experimentalmente.
+
+O tempo de estresse foi estimado somando os intervalos entre amostras consecutivas cujo valor inicial de Ks era inferior a 0,999. A média de umidade é aritmética por amostra. Aberturas são transições observadas de desligado para ligado. Os CSVs e o script de análise acompanham as fontes.
+\begin{table}[H]\centering\small\begin{tabular}{@{}p{3.5cm}rr@{}}\toprule Indicador & Original & V2.2\\\midrule Amostras &1414&1413\\Duração (min)&1440,54&1440,48\\Água total (L)&58,33&29,33\\Umidade média B (m$^3$/m$^3$)&0,2297&0,2529\\Umidade mínima B (m$^3$/m$^3$)&0,2199&0,2430\\Umidade final B (m$^3$/m$^3$)&0,3029&0,2596\\Estresse B (min)&910,2&0\\Ks mínimo B&0,959&1,000\\Aberturas B&1&4\\\bottomrule\end{tabular}\caption{Resultados das duas execuções finais.}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{agua.pdf}\caption{Consumo acumulado nos experimentos finais.}\end{figure}
+A Figura 4 mostra uma irrigação prolongada na referência e quatro pulsos na V2.2. A redução observada é $(58,3333-29,3333)/58,3333=49,71\%$. Todo o volume registrado nas duas janelas foi destinado ao canteiro B. A diferença de umidade final indica que parte da água adicional da referência permaneceu armazenada no solo; a redução de volume não deve ser interpretada como redução equivalente de perdas.
+
+\subsection{Condição hídrica e previsão}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{solo.pdf}\caption{Evolução da umidade física do canteiro B.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{estresse.pdf}\caption{Coeficiente de estresse hídrico no canteiro B.}\end{figure}
+A Figura 5 evidencia que a referência permanece próxima ou abaixo do limiar de estresse antes da irrigação, enquanto a V2.2 mantém a umidade acima desse limite. A Figura 6 apresenta o efeito sobre Ks. Os canteiros A e C não apresentaram estresse amostrado em nenhuma das duas execuções. A ausência de estresse hídrico não implica ausência de outros riscos ambientais: a umidade relativa do ar pode atingir saturação.
+
+\begin{figure}[H]\centering\includegraphics[width=.94\linewidth]{modelo.png}\caption{Painel do modelo térmico e previsões na sessão de validação.}\end{figure} Em uma sessão posterior de validação, 89 previsões de temperatura com horizonte de 60 minutos apresentaram erro médio de 0,39 $^\circ$C contra 1,20 $^\circ$C por persistência (redução aproximada de 67,5\% a partir dos valores arredondados). O resíduo quadrático médio das últimas 30 medidas foi 0,26 $^\circ$C. Essa comparação avalia o modelo térmico fornecido, não mede diretamente a acurácia da previsão hídrica usada pelo MPC.
+
+\subsection{Testes funcionais e limitações}
+Testes com falhas induzidas de pico e deriva registraram alertas, bloqueios e normalizações. Em teste V2.2 com deriva no sensor B, os eventos registraram possível deriva às 12h55, bloqueio às 12h56, alerta do Isolation Forest às 14h40, recuperação automática por referência às 14h50, liberação às 14h51 e normalização da IA às 15h10. A liberação demonstra retorno à elegibilidade de controle, não comprova abertura posterior nesse mesmo teste. A sessão normal posterior registrou seis planos MPC e nenhum alerta. Não se estima taxa de sucesso de recuperação a partir desses ensaios isolados.
+
+A avaliação final contém uma execução por controlador. A semente comum reduz diferenças de clima, mas a inicialização manual, a temporização assíncrona e os estados iniciais próximos, porém distintos, limitam a inferência causal. Não foram calculados intervalos de confiança nem significância estatística. A comparação original controla somente B, enquanto a extensão permite atuar nos três canteiros. Nesta janela, somente B recebeu água em ambas as versões, mas a diferença de escopo permanece relevante em outros cenários.
+\clearpage
+\section{Segurança e confiabilidade}
+\subsection{Separação entre supervisão e atuação}
+A arquitetura distingue o estado físico simulado, a leitura publicada e a decisão do controlador. Essa separação é necessária para interpretar falhas: uma medida anômala não implica necessariamente que a planta tenha sofrido uma alteração física. O bloqueio por canteiro evita que uma leitura suspeita determine diretamente a irrigação daquele setor, enquanto os demais permanecem elegíveis. A recuperação por referência é condicionada à consistência de novas observações, e não apenas ao desaparecimento de um alerta da IA.
+
+O modelo de ameaças considera adulteração de medidas, comandos não autorizados e indisponibilidade de serviços. A filtragem de resíduos e o bloqueio preventivo mitigam leituras inconsistentes, mas não autenticam a origem das mensagens. O acesso aos serviços locais deve ser restrito: o ambiente didático expõe portas de MQTT, Orion, bancos e APIs. Não foram realizados testes de intrusão, autenticação ou recuperação de falhas de rede. A perda de comunicação pode impedir o fechamento de uma válvula; não há garantia de segurança física. Recomenda-se autenticação, TLS, segmentação de rede, autorização por função e temporizador local de fechamento como trabalhos futuros.
+\section{Conclusão}
+A integração de MPC discreto, proteção individual e monitoramento de anomalias foi implementada sobre o gêmeo digital didático. Nas duas execuções finais, a V2.2 apresentou redução observada de 49,71\% no consumo e zero minutos de estresse hídrico amostrado, frente a 910,2 minutos na referência. A avaliação sintética da IA mostrou aumento de F1 e redução de falsos positivos, com pequena queda de revocação. A contribuição não equivale à validação agronômica em campo. Estima-se TRL 4 para a integração em laboratório simulado. Trabalhos futuros incluem repetições com múltiplas sementes, condições iniciais sincronizadas, validação da previsão de solo, sensores físicos e proteção local independente.
+\paragraph{Reprodutibilidade.} O projeto usa Docker Compose e Godot 4.7.2. Os dados finais e \texttt{analisar.py} permitem reproduzir as figuras. O endereço do repositório, tag de entrega e vídeo devem ser confirmados antes da submissão.
+
+
+\clearpage
+\printbibliography[title={Referências}]
+\end{document}

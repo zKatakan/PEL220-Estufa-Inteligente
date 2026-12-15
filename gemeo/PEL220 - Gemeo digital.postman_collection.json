@@ -1,0 +1,1788 @@
+{
+ "info": {
+  "_postman_id": "a8064393-0cee-50e1-bb23-3efe8f1ed274",
+  "name": "PEL220 - Gêmeo digital",
+  "description": "Atividades do gêmeo digital da estufa (Godot + FIWARE). PEL 220 - FEI - Prof. Rafael Gomes Alves.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "G1 - Ler como o gêmeo lê",
+   "description": "As mesmas requisições que o Godot faz. Nenhuma fala com a estufa nem com o MQTT.",
+   "item": [
+    {
+     "name": "O que o gêmeo lê a cada segundo",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities?q=refGreenhouse==urn:ngsi-ld:Greenhouse:001&options=keyValues&limit=500"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "const e = pm.response.json();",
+         "const t = e.map(x => x.type);",
+         "pm.test(\"12 dispositivos\", () => pm.expect(t.filter(x => ![\"ControlRule\", \"DigitalTwin\"].includes(x)).length).to.eql(12));",
+         "pm.test(\"As regras vêm no mesmo pedido\", () => pm.expect(t.filter(x => x === \"ControlRule\").length).to.be.above(0));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "O relógio da estufa",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:Gateway:001?options=keyValues"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "const e = pm.response.json();",
+         "pm.test(\"hour, day e timeScale\", () => pm.expect(e).to.include.keys(\"hour\", \"day\", \"timeScale\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "O passado, em JSON",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "http://{{historico}}/v1/series?minutos=5&pontos=30&tipos=AirSensor"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "const e = pm.response.json();",
+         "pm.test(\"Há série de temperatura\", () => pm.expect(e.series[\"urn:ngsi-ld:AirSensor:001\"].temperature.length).to.be.above(0));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "G2 - Comandar pelo Orion",
+   "description": "O mesmo PATCH que o botão do gêmeo envia.",
+   "item": [
+    {
+     "name": "Liga o ventilador",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:Fan:001/attrs?type=Fan",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"on\": {\n    \"type\": \"command\",\n    \"value\": \"\"\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 204\", () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "O dispositivo confirmou?",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:Fan:001?options=keyValues&attrs=state,on_status,on_info"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "const e = pm.response.json();",
+         "pm.test(\"state ON\", () => pm.expect(e.state).to.eql(\"ON\"));",
+         "pm.test(\"on_status OK\", () => pm.expect(e.on_status).to.eql(\"OK\"));"
+        ]
+       }
+      },
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "// espera 2 s antes de enviar",
+         "return new Promise(r => setTimeout(r, 2000));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Desliga o ventilador",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:Fan:001/attrs?type=Fan",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"off\": {\n    \"type\": \"command\",\n    \"value\": \"\"\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 204\", () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "G3 - Uma regra pelo Postman",
+   "description": "Com o gêmeo ABERTO e o controle automático LIGADO. A regra é contexto: criada aqui, o gêmeo a executa.",
+   "item": [
+    {
+     "name": "Cria a regra 100",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities",
+      "description": "O gatilho (10 graus) fica abaixo da temperatura de propósito: a regra dispara logo.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"id\": \"urn:ngsi-ld:ControlRule:100\",\n  \"type\": \"ControlRule\",\n  \"name\": {\n    \"type\": \"Text\",\n    \"value\": \"Regra do Postman\"\n  },\n  \"enabled\": {\n    \"type\": \"Boolean\",\n    \"value\": true\n  },\n  \"priority\": {\n    \"type\": \"Number\",\n    \"value\": 1\n  },\n  \"refGreenhouse\": {\n    \"type\": \"Relationship\",\n    \"value\": \"urn:ngsi-ld:Greenhouse:001\"\n  },\n  \"refActuator\": {\n    \"type\": \"Relationship\",\n    \"value\": \"urn:ngsi-ld:Fan:001\"\n  },\n  \"action\": {\n    \"type\": \"Text\",\n    \"value\": \"on\"\n  },\n  \"condition\": {\n    \"type\": \"StructuredValue\",\n    \"value\": {\n      \"sensor\": \"urn:ngsi-ld:AirSensor:001\",\n      \"attribute\": \"temperature\",\n      \"operator\": \"above\",\n      \"trigger\": 10,\n      \"release\": 5,\n      \"holdMinutes\": 0\n    }\n  },\n  \"window\": {\n    \"type\": \"StructuredValue\",\n    \"value\": {}\n  },\n  \"maxMinutes\": {\n    \"type\": \"Number\",\n    \"value\": 0\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 201 ou 422\", () => pm.expect(pm.response.code).to.be.oneOf([201, 422]));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "O gêmeo ativou a regra",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:ControlRule:100?options=keyValues"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "const e = pm.response.json();",
+         "pm.test(\"active true: quem escreveu foi o gêmeo\", () => pm.expect(e.active).to.eql(true));",
+         "pm.test(\"lastReason diz por quê\", () => pm.expect(e.lastReason).to.include(\"temperatura do ar\"));"
+        ]
+       }
+      },
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "// espera 6 s antes de enviar",
+         "return new Promise(r => setTimeout(r, 6000));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "O ventilador ligou",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:Fan:001?options=keyValues&attrs=state"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "const e = pm.response.json();",
+         "pm.test(\"state ON\", () => pm.expect(e.state).to.eql(\"ON\"));"
+        ]
+       }
+      },
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "// espera 10 s antes de enviar",
+         "return new Promise(r => setTimeout(r, 10000));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Muda o gatilho para 60 graus",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:ControlRule:100/attrs",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"condition\": {\n    \"type\": \"StructuredValue\",\n    \"value\": {\n      \"sensor\": \"urn:ngsi-ld:AirSensor:001\",\n      \"attribute\": \"temperature\",\n      \"operator\": \"above\",\n      \"trigger\": 60,\n      \"release\": 55,\n      \"holdMinutes\": 0\n    }\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 204\", () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "O gêmeo liberou a regra",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:ControlRule:100?options=keyValues"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "const e = pm.response.json();",
+         "pm.test(\"active false\", () => pm.expect(e.active).to.eql(false));"
+        ]
+       }
+      },
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "// espera 6 s antes de enviar",
+         "return new Promise(r => setTimeout(r, 6000));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "O ventilador voltou ao repouso",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:Fan:001?options=keyValues&attrs=state"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "const e = pm.response.json();",
+         "pm.test(\"state OFF\", () => pm.expect(e.state).to.eql(\"OFF\"));"
+        ]
+       }
+      },
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "// espera 12 s antes de enviar",
+         "return new Promise(r => setTimeout(r, 12000));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Apaga a regra 100",
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:ControlRule:100"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 204 ou 404\", () => pm.expect(pm.response.code).to.be.oneOf([204, 404]));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "G4 - Uma regra quebrada",
+   "description": "O Orion aceita qualquer estrutura; quem valida a regra é a aplicação. Veja a aba Regras do gêmeo.",
+   "item": [
+    {
+     "name": "Cria a regra 101 com gatilho em texto",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"id\": \"urn:ngsi-ld:ControlRule:101\",\n  \"type\": \"ControlRule\",\n  \"name\": {\n    \"type\": \"Text\",\n    \"value\": \"Regra quebrada\"\n  },\n  \"enabled\": {\n    \"type\": \"Boolean\",\n    \"value\": true\n  },\n  \"priority\": {\n    \"type\": \"Number\",\n    \"value\": 1\n  },\n  \"refGreenhouse\": {\n    \"type\": \"Relationship\",\n    \"value\": \"urn:ngsi-ld:Greenhouse:001\"\n  },\n  \"refActuator\": {\n    \"type\": \"Relationship\",\n    \"value\": \"urn:ngsi-ld:ShadeScreen:001\"\n  },\n  \"action\": {\n    \"type\": \"Text\",\n    \"value\": \"on\"\n  },\n  \"condition\": {\n    \"type\": \"StructuredValue\",\n    \"value\": {\n      \"sensor\": \"urn:ngsi-ld:AirSensor:001\",\n      \"attribute\": \"temperature\",\n      \"operator\": \"above\",\n      \"trigger\": \"quente\",\n      \"release\": 5,\n      \"holdMinutes\": 0\n    }\n  },\n  \"window\": {\n    \"type\": \"StructuredValue\",\n    \"value\": {}\n  },\n  \"maxMinutes\": {\n    \"type\": \"Number\",\n    \"value\": 0\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 201 ou 422\", () => pm.expect(pm.response.code).to.be.oneOf([201, 422]));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "O gêmeo não a executa",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:ShadeScreen:001?options=keyValues&attrs=state"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "const e = pm.response.json();",
+         "pm.test(\"A tela continua OFF\", () => pm.expect(e.state).to.eql(\"OFF\"));"
+        ]
+       }
+      },
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "// espera 5 s antes de enviar",
+         "return new Promise(r => setTimeout(r, 5000));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Apaga a regra 101",
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:ControlRule:101"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 204 ou 404\", () => pm.expect(pm.response.code).to.be.oneOf([204, 404]));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "G5 - Provocar a estufa",
+   "description": "Ações no MUNDO FÍSICO simulado (as mesmas da página localhost:8080). Envie uma de cada vez e observe o gêmeo.",
+   "item": [
+    {
+     "name": "Vai para as 11 h",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{estufa}}/api/acao",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"acao\": \"hora\",\n  \"valor\": 11\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "pm.test(\"A estufa aceitou\", () => pm.expect(pm.response.json().resultado).to.eql(\"OK\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Céu limpo",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{estufa}}/api/acao",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"acao\": \"clima\",\n  \"valor\": \"sol\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "pm.test(\"A estufa aceitou\", () => pm.expect(pm.response.json().resultado).to.eql(\"OK\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Defeito no ventilador",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{estufa}}/api/acao",
+      "description": "Aceita o comando, diz ON e não gira.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"acao\": \"falha\",\n  \"dispositivo\": \"vent001\",\n  \"valor\": \"defeito\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "pm.test(\"A estufa aceitou\", () => pm.expect(pm.response.json().resultado).to.eql(\"OK\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Conserta o ventilador",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{estufa}}/api/acao",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"acao\": \"falha\",\n  \"dispositivo\": \"vent001\",\n  \"valor\": \"nenhuma\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "pm.test(\"A estufa aceitou\", () => pm.expect(pm.response.json().resultado).to.eql(\"OK\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "DHT22 travado",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{estufa}}/api/acao",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"acao\": \"falha\",\n  \"dispositivo\": \"dht001\",\n  \"valor\": \"travado\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "pm.test(\"A estufa aceitou\", () => pm.expect(pm.response.json().resultado).to.eql(\"OK\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "DHT22 com picos",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{estufa}}/api/acao",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"acao\": \"falha\",\n  \"dispositivo\": \"dht001\",\n  \"valor\": \"pico\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "pm.test(\"A estufa aceitou\", () => pm.expect(pm.response.json().resultado).to.eql(\"OK\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "DHT22 com deriva",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{estufa}}/api/acao",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"acao\": \"falha\",\n  \"dispositivo\": \"dht001\",\n  \"valor\": \"deriva\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "pm.test(\"A estufa aceitou\", () => pm.expect(pm.response.json().resultado).to.eql(\"OK\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "DHT22 normal",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{estufa}}/api/acao",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"acao\": \"falha\",\n  \"dispositivo\": \"dht001\",\n  \"valor\": \"nenhuma\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "pm.test(\"A estufa aceitou\", () => pm.expect(pm.response.json().resultado).to.eql(\"OK\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "DHT22 sem energia",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{estufa}}/api/acao",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"acao\": \"energia\",\n  \"dispositivo\": \"dht001\",\n  \"valor\": false\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "pm.test(\"A estufa aceitou\", () => pm.expect(pm.response.json().resultado).to.eql(\"OK\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "DHT22 com energia",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{estufa}}/api/acao",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"acao\": \"energia\",\n  \"dispositivo\": \"dht001\",\n  \"valor\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "pm.test(\"A estufa aceitou\", () => pm.expect(pm.response.json().resultado).to.eql(\"OK\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Gateway sem energia (relógio mudo)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{estufa}}/api/acao",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"acao\": \"energia\",\n  \"dispositivo\": \"gw001\",\n  \"valor\": false\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "pm.test(\"A estufa aceitou\", () => pm.expect(pm.response.json().resultado).to.eql(\"OK\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Gateway com energia",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{estufa}}/api/acao",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"acao\": \"energia\",\n  \"dispositivo\": \"gw001\",\n  \"valor\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "pm.test(\"A estufa aceitou\", () => pm.expect(pm.response.json().resultado).to.eql(\"OK\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Céu automático",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{estufa}}/api/acao",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"acao\": \"clima\",\n  \"valor\": \"auto\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "pm.test(\"A estufa aceitou\", () => pm.expect(pm.response.json().resultado).to.eql(\"OK\"));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "G6 - O que o modelo diz",
+   "description": "Com o gêmeo ABERTO: o que ele calcula também vira contexto, na entidade DigitalTwin:001.",
+   "item": [
+    {
+     "name": "Resíduo, alertas e previsão",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:DigitalTwin:001?options=keyValues"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "const e = pm.response.json();",
+         "pm.test(\"modelResidual\", () => pm.expect(e.modelResidual).to.be.a(\"number\"));",
+         "pm.test(\"modelAlerts\", () => pm.expect(e.modelAlerts).to.be.an(\"array\"));",
+         "pm.test(\"predictedTemperature60\", () => pm.expect(e.predictedTemperature60).to.be.a(\"number\"));",
+         "pm.test(\"O modo mora no Orion\", () => pm.expect(e).to.include.keys(\"lastSeen\", \"greenhouseTime\"));"
+        ]
+       }
+      },
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "// espera 11 s antes de enviar",
+         "return new Promise(r => setTimeout(r, 11000));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "G7 - Limpeza",
+   "description": "Desliga os exemplos, apaga as regras das atividades e devolve a estufa ao normal.",
+   "item": [
+    {
+     "name": "Desliga a regra 001",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:ControlRule:001/attrs",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"enabled\": {\n    \"type\": \"Boolean\",\n    \"value\": false\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 204 ou 404\", () => pm.expect(pm.response.code).to.be.oneOf([204, 404]));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Desliga a regra 002",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:ControlRule:002/attrs",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"enabled\": {\n    \"type\": \"Boolean\",\n    \"value\": false\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 204 ou 404\", () => pm.expect(pm.response.code).to.be.oneOf([204, 404]));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Desliga a regra 003",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:ControlRule:003/attrs",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"enabled\": {\n    \"type\": \"Boolean\",\n    \"value\": false\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 204 ou 404\", () => pm.expect(pm.response.code).to.be.oneOf([204, 404]));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Desliga a regra 004",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:ControlRule:004/attrs",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"enabled\": {\n    \"type\": \"Boolean\",\n    \"value\": false\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 204 ou 404\", () => pm.expect(pm.response.code).to.be.oneOf([204, 404]));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Apaga a regra 100",
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:ControlRule:100"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 204 ou 404\", () => pm.expect(pm.response.code).to.be.oneOf([204, 404]));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Apaga a regra 101",
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:ControlRule:101"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 204 ou 404\", () => pm.expect(pm.response.code).to.be.oneOf([204, 404]));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Fan:001 em repouso",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:Fan:001/attrs?type=Fan",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"off\": {\n    \"type\": \"command\",\n    \"value\": \"\"\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 204\", () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "ShadeScreen:001 em repouso",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:ShadeScreen:001/attrs?type=ShadeScreen",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"off\": {\n    \"type\": \"command\",\n    \"value\": \"\"\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 204\", () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "IrrigationValve:001 em repouso",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:IrrigationValve:001/attrs?type=IrrigationValve",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"off\": {\n    \"type\": \"command\",\n    \"value\": \"\"\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 204\", () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "IrrigationValve:002 em repouso",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:IrrigationValve:002/attrs?type=IrrigationValve",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"off\": {\n    \"type\": \"command\",\n    \"value\": \"\"\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 204\", () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "IrrigationValve:003 em repouso",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "fiware-service",
+        "value": "{{service}}"
+       },
+       {
+        "key": "fiware-servicepath",
+        "value": "{{servicepath}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{orion}}/v2/entities/urn:ngsi-ld:IrrigationValve:003/attrs?type=IrrigationValve",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"off\": {\n    \"type\": \"command\",\n    \"value\": \"\"\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 204\", () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "vent001 sem falha",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{estufa}}/api/acao",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"acao\": \"falha\",\n  \"dispositivo\": \"vent001\",\n  \"valor\": \"nenhuma\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "pm.test(\"A estufa aceitou\", () => pm.expect(pm.response.json().resultado).to.eql(\"OK\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "dht001 sem falha",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{estufa}}/api/acao",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"acao\": \"falha\",\n  \"dispositivo\": \"dht001\",\n  \"valor\": \"nenhuma\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "pm.test(\"A estufa aceitou\", () => pm.expect(pm.response.json().resultado).to.eql(\"OK\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "solo002 sem falha",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{estufa}}/api/acao",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"acao\": \"falha\",\n  \"dispositivo\": \"solo002\",\n  \"valor\": \"nenhuma\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "pm.test(\"A estufa aceitou\", () => pm.expect(pm.response.json().resultado).to.eql(\"OK\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "valv002 sem falha",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{estufa}}/api/acao",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"acao\": \"falha\",\n  \"dispositivo\": \"valv002\",\n  \"valor\": \"nenhuma\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "pm.test(\"A estufa aceitou\", () => pm.expect(pm.response.json().resultado).to.eql(\"OK\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "tela001 sem falha",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "http://{{estufa}}/api/acao",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"acao\": \"falha\",\n  \"dispositivo\": \"tela001\",\n  \"valor\": \"nenhuma\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+         "pm.test(\"A estufa aceitou\", () => pm.expect(pm.response.json().resultado).to.eql(\"OK\"));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "variable": [
+  {
+   "key": "orion",
+   "value": "localhost:1026"
+  },
+  {
+   "key": "estufa",
+   "value": "localhost:8080"
+  },
+  {
+   "key": "historico",
+   "value": "localhost:8090"
+  },
+  {
+   "key": "service",
+   "value": "fei"
+  },
+  {
+   "key": "servicepath",
+   "value": "/pel220"
+  }
+ ]
+}

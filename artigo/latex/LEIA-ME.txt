@@ -1,0 +1,1 @@
+Importe este ZIP no Overleaf. Arquivo principal: main.tex. Compilador: pdfLaTeX; bibliografia: Biber. O PDF foi compilado localmente. O modelo INOVA recebido foi adaptado para PEL220 (rodapé, margem superior para o cabeçalho, fonte Times e extensão). Confirmar e-mail, repositório e vídeo antes da submissão.

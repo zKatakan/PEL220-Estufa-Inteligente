@@ -1,0 +1,12 @@
+{
+  "orion": "http://localhost:1026",
+  "historico": "http://localhost:8090",
+  "service": "fei",
+  "servicepath": "/pel220",
+  "estufa_id": "urn:ngsi-ld:Greenhouse:001",
+  "intervalo_contexto": 1.0,
+  "intervalo_historico": 15.0,
+  "janela_minutos": 30.0,
+  "espera_comando": 10.0,
+  "idade_maxima": 20.0
+}
