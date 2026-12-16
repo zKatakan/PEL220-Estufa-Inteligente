@@ -22,8 +22,11 @@ Simulador Python → MQTT (1883) → IoT Agent (4041) → Orion (1026) ↔ Godot
 ## Evidências e reprodução
 `dados/` contém os CSVs finais e o coletor PowerShell original (caminho C:\pel220\experimentos; ajuste se necessário). `artigo/latex/` contém fontes e script de análise. Semente 42, aceleração 60, hora inicial 9; 24h por ensaio, sem falhas. Original: 58,33 L e 910,2 min de estresse B; V2.2: 29,33 L e zero min amostrado. Redução observada 49,71%. Uma execução por versão, início não idêntico. Para repetir, use o projeto original do professor separado e reinicie o simulador antes de cada coleta. `gemeo/ia/avaliar_v22.py` reproduz avaliação sintética (Python + numpy); não representa validação física.
 
+## Validação de falhas
+12 cenários (3 sensores × 4 falhas): travamento, pico, deriva e perda de comunicação. Todos apresentaram detecção, bloqueio e liberação automática nos ensaios simulados. A IA é complementar; a deriva pode demorar a ser detectada. Consulte [matriz e limitações](docs/validacao-falhas.md) e `dados/validacao_falhas.csv`. Não representa uma taxa estatística de confiabilidade.
+
 ## Segurança e encerramento
 Somente ambiente local de laboratório; portas publicadas e credenciais didáticas não são adequadas à produção. Feche Godot e execute `docker compose stop` em `gemeo/plataforma`. Não use `down -v` se desejar preservar histórico.
 
 ## Entrega
-Artigo em `artigo/`, apresentação em `slides/`, documentação em `docs/`. Vídeo: **PENDENTE — inserir URL do MP4 de 60–90 s**. Repositório: **PENDENTE — inserir URL após publicação**. Tag prevista: `entrega-final`.
+Artigo em `artigo/`, apresentação em `slides/`, documentação em `docs/`. Vídeo: [Demonstração em vídeo](https://youtu.be/RZ3kVfTEh4k). Repositório: https://github.com/zKatakan/PEL220-Estufa-Inteligente. Tag prevista: `entrega-final`.

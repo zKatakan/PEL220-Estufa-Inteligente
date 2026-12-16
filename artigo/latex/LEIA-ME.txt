@@ -1,1 +1,5 @@
-Importe este ZIP no Overleaf. Arquivo principal: main.tex. Compilador: pdfLaTeX; bibliografia: Biber. O PDF foi compilado localmente. O modelo INOVA recebido foi adaptado para PEL220 (rodapé, margem superior para o cabeçalho, fonte Times e extensão). Confirmar e-mail, repositório e vídeo antes da submissão.
+Artigo revisado — PEL220
+Importe este ZIP como projeto no Overleaf. Arquivo principal: main.tex; compilador pdfLaTeX; bibliografia Biber.
+O PDF foi compilado localmente. O link do vídeo e a tag entrega-final ainda devem ser inseridos antes da submissão.
+Os CSVs iniciais e finais estão incluídos. analisar.py reproduz os gráficos dos ensaios finais; diagramas.py reproduz os diagramas e o gráfico comparativo.
+O modelo de dados foi conferido nos arquivos de provisionamento da V2.2. Não foram consultadas entidades de uma instância Orion em execução.

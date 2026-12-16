@@ -1,0 +1,154 @@
+19:24:04 estufa 09:18  Irrigação: Válvula A · bloqueada: sensor inválido, sob alerta ou modelo indisponível
+19:24:04 estufa 09:18  Irrigação: Válvula B · bloqueada: sensor inválido, sob alerta ou modelo indisponível
+19:24:04 estufa 09:18  Irrigação: Válvula C · bloqueada: sensor inválido, sob alerta ou modelo indisponível
+19:24:05 estufa 09:19  Irrigação: Válvula A · bloqueio liberado
+19:24:05 estufa 09:19  Irrigação: Válvula B · bloqueio liberado
+19:24:05 estufa 09:19  Irrigação: Válvula C · bloqueio liberado
+19:25:07 estufa 10:21  MPC: Válvula B · pulso 5 min · custo 6.67 · solo final 0.243
+19:25:07 estufa 10:21  Válvula B: abrir · irrigação MPC
+19:25:12 estufa 10:26  Irrigação: Válvula B · bloqueada: intervalo mínimo de 15 min
+19:25:12 estufa 10:26  Modelo: Solo A repetiu a mesma leitura 10 ou mais vezes: sensor travado?
+19:25:12 estufa 10:26  Válvula B: fechar · proteção: intervalo mínimo de 15 min
+19:25:13 estufa 10:27  Irrigação: Válvula A · bloqueada: sensor inválido, sob alerta ou modelo indisponível
+19:25:28 estufa 10:42  Irrigação: Válvula B · bloqueio liberado
+19:25:46 estufa 11:00  Regra 'Sombra no pico do sol' ATIVOU: horário 11:00 às 15:00
+19:25:46 estufa 11:00  Tela de sombra: estender · regra 'Sombra no pico do sol'
+19:29:07 estufa 14:20  MPC: Válvula B · pulso 5 min · custo 6.67 · solo final 0.246
+19:29:07 estufa 14:20  Válvula B: abrir · irrigação MPC
+19:29:13 estufa 14:26  Irrigação: Válvula B · bloqueada: intervalo mínimo de 15 min
+19:29:13 estufa 14:26  Válvula B: fechar · proteção: intervalo mínimo de 15 min
+19:29:27 estufa 14:40  Modelo: voltou ao normal · Solo A
+19:29:28 estufa 14:41  Irrigação: Válvula A · bloqueio liberado
+19:29:29 estufa 14:42  Irrigação: Válvula B · bloqueio liberado
+19:29:47 estufa 15:00  Regra 'Sombra no pico do sol' liberou: fim do horário
+19:29:47 estufa 15:00  Tela de sombra: recolher · repouso: nenhuma regra ativa
+19:30:07 estufa 15:20  Regra 'Ventilar no calor' ATIVOU: temperatura do ar 30,2 °C, acima de 30,0
+19:30:07 estufa 15:20  Ventilador: ligar · regra 'Ventilar no calor'
+19:31:52 estufa 17:05  MPC: Válvula B · pulso 5 min · custo 6.67 · solo final 0.248
+19:31:52 estufa 17:05  Válvula B: abrir · irrigação MPC
+19:31:57 estufa 17:10  Irrigação: Válvula B · bloqueada: intervalo mínimo de 15 min
+19:31:57 estufa 17:10  Válvula B: fechar · proteção: intervalo mínimo de 15 min
+19:32:12 estufa 17:25  Irrigação: Válvula B · bloqueio liberado
+19:32:22 estufa 17:35  Regra 'Ventilar no calor' liberou: temperatura do ar 26,8 °C, liberou em 27,0
+19:32:22 estufa 17:35  Ventilador: desligar · repouso: nenhuma regra ativa
+19:34:47 estufa 20:00  Regra 'Sem irrigar a noite' ATIVOU: horário 20:00 às 05:00
+19:34:47 estufa 20:00  Irrigação: Válvula A · bloqueada: horário noturno
+19:34:47 estufa 20:00  Irrigação: Válvula B · bloqueada: horário noturno
+19:34:47 estufa 20:00  Irrigação: Válvula C · bloqueada: horário noturno
+19:37:50 estufa 09:00  Regra 'Sem irrigar a noite' liberou: fim do horário
+19:37:50 estufa 09:00  Irrigação: Válvula A · bloqueio liberado
+19:37:50 estufa 09:00  Irrigação: Válvula B · bloqueio liberado
+19:37:50 estufa 09:00  Irrigação: Válvula C · bloqueio liberado
+19:37:58 estufa 09:08  Irrigação: Válvula A · bloqueada: sensor inválido, sob alerta ou modelo indisponível
+19:38:02 estufa 09:12  Irrigação: Válvula A · bloqueio liberado
+19:38:12 estufa 09:22  Irrigação: Válvula A · bloqueada: sensor inválido, sob alerta ou modelo indisponível
+19:38:12 estufa 09:22  IA Isolation Forest: Solo A · anomalia · score 0.747
+19:38:12 estufa 09:22  Modelo: Solo A: pico ou leitura incompatível com o modelo
+19:38:37 estufa 09:47  MPC: Válvula B · pulso 5 min · custo 6.67 · solo final 0.248
+19:38:37 estufa 09:47  Válvula B: abrir · irrigação MPC
+19:38:42 estufa 09:52  Irrigação: Válvula B · bloqueada: intervalo mínimo de 15 min
+19:38:42 estufa 09:52  Válvula B: fechar · proteção: intervalo mínimo de 15 min
+19:38:47 estufa 09:57  Modelo: voltou ao normal · Solo A
+19:38:48 estufa 09:58  Irrigação: Válvula A · bloqueio liberado
+19:38:52 estufa 10:02  Irrigação: Válvula A · bloqueada: sensor inválido, sob alerta ou modelo indisponível
+19:38:52 estufa 10:02  Modelo: Solo A: pico ou leitura incompatível com o modelo
+19:38:57 estufa 10:07  Irrigação: Válvula B · bloqueio liberado
+19:39:13 estufa 10:23  IA Isolation Forest: Solo A · normalizado · score 0.585
+19:39:13 estufa 10:23  Modelo: voltou ao normal · Solo A
+19:39:14 estufa 10:24  Irrigação: Válvula A · bloqueio liberado
+19:39:17 estufa 10:27  Irrigação: Válvula A · bloqueada: sensor inválido, sob alerta ou modelo indisponível
+19:39:17 estufa 10:27  IA Isolation Forest: Solo A · anomalia · score 0.714
+19:39:17 estufa 10:27  Modelo: Solo A: pico ou leitura incompatível com o modelo
+19:39:50 estufa 11:00  Regra 'Sombra no pico do sol' ATIVOU: horário 11:00 às 15:00
+19:39:50 estufa 11:00  Tela de sombra: estender · regra 'Sombra no pico do sol'
+19:39:52 estufa 11:02  IA Isolation Forest: Solo A · normalizado · score 0.613
+19:39:52 estufa 11:02  Modelo: voltou ao normal · Solo A
+19:39:53 estufa 11:03  Irrigação: Válvula A · bloqueio liberado
+19:40:23 estufa 11:33  Irrigação: Válvula A · bloqueada: sensor inválido, sob alerta ou modelo indisponível
+19:40:23 estufa 11:33  IA Isolation Forest: Solo A · anomalia · score 0.747
+19:40:23 estufa 11:33  Modelo: Solo A: pico ou leitura incompatível com o modelo
+19:40:52 estufa 12:01  Modelo: voltou ao normal · Solo A
+19:40:53 estufa 12:02  Irrigação: Válvula A · bloqueio liberado
+19:41:02 estufa 12:11  IA Isolation Forest: Solo A · normalizado · score 0.619
+19:41:07 estufa 12:16  Irrigação: Válvula A · bloqueada: sensor inválido, sob alerta ou modelo indisponível
+19:41:07 estufa 12:16  IA Isolation Forest: Solo A · anomalia · score 0.747
+19:41:07 estufa 12:16  Modelo: Solo A: pico ou leitura incompatível com o modelo
+19:41:22 estufa 12:31  Modelo: voltou ao normal · Solo A
+19:41:23 estufa 12:32  Irrigação: Válvula A · bloqueio liberado
+19:41:32 estufa 12:41  IA Isolation Forest: Solo A · normalizado · score 0.613
+19:42:02 estufa 13:11  Irrigação: Válvula A · bloqueada: sensor inválido, sob alerta ou modelo indisponível
+19:42:02 estufa 13:11  IA Isolation Forest: Solo A · anomalia · score 0.712
+19:42:02 estufa 13:11  Modelo: Solo A: pico ou leitura incompatível com o modelo
+19:42:30 estufa 09:00  Regra 'Sombra no pico do sol' liberou: fim do horário
+19:42:30 estufa 09:00  Tela de sombra: recolher · repouso: nenhuma regra ativa
+19:42:47 estufa 09:17  Modelo: voltou ao normal · Solo A
+19:42:48 estufa 09:18  Irrigação: Válvula A · bloqueio liberado
+19:42:52 estufa 09:22  IA Isolation Forest: Solo A · normalizado · score 0.605
+19:43:47 estufa 10:17  MPC: Válvula B · pulso 5 min · custo 6.67 · solo final 0.242
+19:43:47 estufa 10:17  Válvula B: abrir · irrigação MPC
+19:43:53 estufa 10:23  Irrigação: Válvula B · bloqueada: intervalo mínimo de 15 min
+19:43:53 estufa 10:23  Válvula B: fechar · proteção: intervalo mínimo de 15 min
+19:44:08 estufa 10:38  Irrigação: Válvula B · bloqueio liberado
+19:44:30 estufa 11:00  Regra 'Sombra no pico do sol' ATIVOU: horário 11:00 às 15:00
+19:44:30 estufa 11:00  Tela de sombra: estender · regra 'Sombra no pico do sol'
+19:45:37 estufa 12:07  MPC: Válvula A · pulso 5 min · custo 6.67 · solo final 0.247
+19:45:37 estufa 12:07  Válvula A: abrir · irrigação MPC
+19:45:43 estufa 12:13  Irrigação: Válvula A · bloqueada: intervalo mínimo de 15 min
+19:45:43 estufa 12:13  Válvula A: fechar · proteção: intervalo mínimo de 15 min
+19:45:59 estufa 12:29  Irrigação: Válvula A · bloqueio liberado
+19:47:37 estufa 14:07  MPC: Válvula A · pulso 5 min · custo 6.67 · solo final 0.248
+19:47:37 estufa 14:07  Válvula A: abrir · irrigação MPC
+19:47:42 estufa 14:12  Irrigação: Válvula A · bloqueada: intervalo mínimo de 15 min
+19:47:42 estufa 14:12  Válvula A: fechar · proteção: intervalo mínimo de 15 min
+19:47:58 estufa 14:28  Irrigação: Válvula A · bloqueio liberado
+19:48:12 estufa 14:42  MPC: Válvula B · pulso 5 min · custo 6.67 · solo final 0.244
+19:48:12 estufa 14:42  Válvula B: abrir · irrigação MPC
+19:48:17 estufa 14:47  Irrigação: Válvula B · bloqueada: intervalo mínimo de 15 min
+19:48:17 estufa 14:47  Válvula B: fechar · proteção: intervalo mínimo de 15 min
+19:48:22 estufa 14:52  MPC: Válvula A · pulso 5 min · custo 6.67 · solo final 0.246
+19:48:22 estufa 14:52  Válvula A: abrir · irrigação MPC
+19:48:27 estufa 14:57  Irrigação: Válvula A · bloqueada: intervalo mínimo de 15 min
+19:48:27 estufa 14:57  Válvula A: fechar · proteção: intervalo mínimo de 15 min
+19:48:30 estufa 15:00  Regra 'Sombra no pico do sol' liberou: fim do horário
+19:48:30 estufa 15:00  Tela de sombra: recolher · repouso: nenhuma regra ativa
+19:48:32 estufa 15:02  Irrigação: Válvula B · bloqueio liberado
+19:48:43 estufa 15:13  Irrigação: Válvula A · bloqueio liberado
+19:48:52 estufa 15:22  MPC: Válvula A · pulso 5 min · custo 6.67 · solo final 0.246
+19:48:52 estufa 15:22  Válvula A: abrir · irrigação MPC
+19:48:58 estufa 15:28  Irrigação: Válvula A · bloqueada: intervalo mínimo de 15 min
+19:48:58 estufa 15:28  Válvula A: fechar · proteção: intervalo mínimo de 15 min
+19:49:13 estufa 15:43  Regra 'Ventilar no calor' ATIVOU: temperatura do ar 30,1 °C, acima de 30,0
+19:49:13 estufa 15:43  Ventilador: ligar · regra 'Ventilar no calor'
+19:49:14 estufa 15:44  Irrigação: Válvula A · bloqueio liberado
+19:49:52 estufa 16:22  Modelo: Solo A: possível deriva (desvio persistente do modelo)
+19:49:53 estufa 16:23  Irrigação: Válvula A · bloqueada: sensor inválido, sob alerta ou modelo indisponível
+19:51:07 estufa 17:36  Regra 'Ventilar no calor' liberou: temperatura do ar 26,9 °C, liberou em 27,0
+19:51:07 estufa 17:36  Ventilador: desligar · repouso: nenhuma regra ativa
+19:51:27 estufa 17:56  IA Isolation Forest: Solo A · anomalia · score 0.679
+19:52:32 estufa 19:01  MPC: Válvula B · pulso 5 min · custo 6.67 · solo final 0.248
+19:52:32 estufa 19:01  Válvula B: abrir · irrigação MPC
+19:52:37 estufa 19:06  Irrigação: Válvula B · bloqueada: intervalo mínimo de 15 min
+19:52:37 estufa 19:06  Válvula B: fechar · proteção: intervalo mínimo de 15 min
+19:52:53 estufa 19:22  Irrigação: Válvula B · bloqueio liberado
+19:53:31 estufa 20:00  Regra 'Sem irrigar a noite' ATIVOU: horário 20:00 às 05:00
+19:53:31 estufa 20:00  Irrigação: Válvula B · bloqueada: horário noturno
+19:53:31 estufa 20:00  Irrigação: Válvula C · bloqueada: horário noturno
+19:54:57 estufa 21:26  Modelo: voltou ao normal · Solo A
+19:54:57 estufa 21:26  Modelo: recuperação automática por referência · Solo A
+19:54:58 estufa 21:27  Irrigação: Válvula A · bloqueada: horário noturno
+19:55:22 estufa 21:51  IA Isolation Forest: Solo A · normalizado · score 0.569
+20:02:32 estufa 05:00  Regra 'Sem irrigar a noite' liberou: fim do horário
+20:02:32 estufa 05:00  Irrigação: Válvula A · bloqueio liberado
+20:02:32 estufa 05:00  Irrigação: Válvula B · bloqueio liberado
+20:02:32 estufa 05:00  Irrigação: Válvula C · bloqueio liberado
+20:07:23 estufa 09:51  MPC: Válvula B · pulso 5 min · custo 6.67 · solo final 0.246
+20:07:23 estufa 09:51  Válvula B: abrir · irrigação MPC
+20:07:28 estufa 09:56  Irrigação: Válvula B · bloqueada: intervalo mínimo de 15 min
+20:07:28 estufa 09:56  Válvula B: fechar · proteção: intervalo mínimo de 15 min
+20:07:44 estufa 10:12  Irrigação: Válvula B · bloqueio liberado
+20:08:32 estufa 11:00  Regra 'Sombra no pico do sol' ATIVOU: horário 11:00 às 15:00
+20:08:32 estufa 11:00  Tela de sombra: estender · regra 'Sombra no pico do sol'
+20:10:23 estufa 12:51  MPC: Válvula B · pulso 5 min · custo 6.67 · solo final 0.248
+20:10:23 estufa 12:51  Válvula B: abrir · irrigação MPC
+20:10:29 estufa 12:56  Irrigação: Válvula B · bloqueada: intervalo mínimo de 15 min
+20:10:29 estufa 12:57  Válvula B: fechar · proteção: intervalo mínimo de 15 min

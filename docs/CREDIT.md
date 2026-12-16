@@ -1,13 +1,15 @@
-# Ficha de contribuições — rascunho
+# Declaração de contribuições — CRediT
 
-Projeto: Gêmeo digital de uma estufa inteligente
+Projeto: Gêmeo digital de uma estufa inteligente — PEL220
 
-Integrante(s): ____________________
+Lucas Antunes Sampaio — Centro Universitário FEI
 
-Papéis CRediT efetivamente realizados: conceituação, metodologia, software, investigação, análise formal, visualização, redação, revisão (marcar somente os aplicáveis).
+Contribuições propostas para conferência do autor: conceituação, metodologia, software (extensão da base didática), investigação, análise formal, validação, visualização, redação e revisão. Participação individual: 100% do esforço discente.
 
-Percentual de esforço por integrante: __________ (total 100%).
+A infraestrutura inicial foi fornecida pelo professor Rafael Gomes Alves. Houve apoio de IA generativa no desenvolvimento, revisão e preparação de materiais; o estudante executou os ensaios e deve conferir a versão submetida.
 
-Assinatura(s): ____________________  Data: __________
+Data: ____________________
 
-Confirmar formulário oficial do professor; não substitui assinatura nem declaração de autoria.
+Assinatura: ________________________________________
+
+Conferir os papéis e utilizar a ficha oficial caso exigida pelo professor.
