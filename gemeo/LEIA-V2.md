@@ -1,5 +1,0 @@
-# V2 experimental — MPC
-Preserva a V1 em outro diretório. O arquivo gemeo_godot/mpc_ativo.txt ativa a extensão; removê-lo com o Godot fechado restaura a política V1. Não apagar volumes Docker.
-O MPC simplificado enumera sete pulsos iniciais (0–30 min), horizonte de 60 min, integração escalar de 20 s. Custo: litros previstos mais penalidades quadráticas de umidade abaixo de 0,240 e acima de 0,300. Os pesos são hipóteses de engenharia, não parâmetros validados. Replaneja quando o pulso termina e respeita pausa, horário e bloqueios existentes. A duração efetiva depende da comunicação. Não há garantia de economia.
-Teste: abrir projeto V2, regras 001/002 ligadas, 003/004 desligadas, automático ligado. Observar eventos MPC e abertura/fechamento. Validar também bloqueio noturno e sensor inválido. O Godot não foi executado no ambiente de geração deste pacote.
-Isolation Forest ainda não integrado. O ZIP de origem já continha painel Grafana e proteção local opcional de 60 min; não são novidades desta etapa.
